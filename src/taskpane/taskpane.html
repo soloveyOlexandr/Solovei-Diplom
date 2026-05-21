@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Excel AI Assistant</title>
+
+    <!-- Office.js -->
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="taskpane.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>AI Assistant</h1>
+                <div id="status" class="status"></div>
+            </div>
+            <div class="header-actions">
+                <div class="model-selector-wrapper" title="Активна модель Ollama">
+                    <svg class="model-selector-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+                    <select id="modelSelector" class="model-selector" aria-label="Вибір моделі">
+                        <option value="">Завантаження...</option>
+                    </select>
+                </div>
+                <button id="teacherToggle" class="header-btn" title="Режим «Вчитель» — питання по Excel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </button>
+                <button id="snapshotsToggle" class="header-btn" title="Збережені стани">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                </button>
+                <button id="saveStateBtn" class="header-btn" title="Зберегти стан">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button id="settingsToggle" class="header-btn" title="Налаштування">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <button id="themeToggle" class="header-btn" title="Switch theme">
+                <!-- Moon icon (shown in light mode) -->
+                <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <!-- Sun icon (shown in dark mode) -->
+                <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+            </button>
+            </div>
+        </div>
+
+        <!-- Settings Panel (dropdown) -->
+        <div id="settingsPanel" class="sessions-panel settings-panel" style="display:none;">
+            <div class="sessions-panel-header">
+                <span class="sessions-panel-title">Налаштування</span>
+            </div>
+            <div class="settings-section">
+                <label class="settings-toggle-row" title="Записувати локальні логи для покращення асистента (приватно, на вашій машині).">
+                    <div class="settings-toggle-text">
+                        <div class="settings-toggle-title">Логування для самонавчання</div>
+                        <div class="settings-toggle-desc">Зберігає запити/відповіді/результати локально. Тримаємо 7 днів, далі видаляємо автоматично.</div>
+                    </div>
+                    <input type="checkbox" id="loggingToggle" class="settings-checkbox">
+                </label>
+                <div id="loggingStats" class="settings-hint">…</div>
+            </div>
+        </div>
+
+        <!-- Snapshots Panel (dropdown) -->
+        <div id="snapshotsPanel" class="sessions-panel" style="display:none;">
+            <div class="sessions-panel-header">
+                <span class="sessions-panel-title">Збережені стани</span>
+            </div>
+            <div id="snapshotsList" class="sessions-list"></div>
+            <!-- Inline save form (hidden) -->
+            <div id="snapshotSaveForm" class="snapshot-save-form" style="display:none;">
+                <input type="text" id="snapshotNameInput" class="template-input" placeholder="Назва знімку...">
+                <div class="snapshot-form-btns">
+                    <button id="snapshotSaveConfirm" class="tpl-btn tpl-btn-primary">Зберегти</button>
+                    <button id="snapshotSaveCancel" class="tpl-btn tpl-btn-secondary">Скасувати</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="messages" class="messages-container">
+            <div class="empty-state" id="emptyState">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <div class="empty-state-text">
+                    Спробуйте: &laquo;Запиши 100 в A1&raquo;<br>
+                    або &laquo;Побудуй графік&raquo;
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates View (hidden by default, shown via view switching) -->
+        <div id="templatesView" class="templates-view">
+            <div class="templates-header">
+                <button id="backToChat" class="templates-back-btn" title="Повернутися до чату">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Чат
+                </button>
+                <h2 class="templates-title">Шаблони таблиць</h2>
+            </div>
+
+            <div class="templates-content">
+                <div class="templates-section">
+                    <div class="templates-section-title">Готові шаблони</div>
+                    <div id="builtinTemplates" class="templates-grid"></div>
+                </div>
+
+                <div class="templates-section">
+                    <div class="templates-section-title">Мої шаблони</div>
+                    <div id="customTemplates" class="templates-grid"></div>
+                    <div id="noCustomTemplates" class="templates-empty">Ще немає власних шаблонів</div>
+                    <button id="createTemplateBtn" class="create-template-btn">+ Створити шаблон</button>
+                </div>
+            </div>
+
+            <!-- Create template form overlay -->
+            <div id="templateFormOverlay" class="template-form-overlay" style="display:none;">
+                <div class="template-form">
+                    <h3 class="template-form-title">Новий шаблон</h3>
+
+                    <label class="template-label">Назва</label>
+                    <input type="text" id="tplName" class="template-input" placeholder="Мій шаблон">
+
+                    <label class="template-label">Заголовки стовпців</label>
+                    <div id="tplHeadersContainer" class="dynamic-inputs">
+                        <input type="text" class="template-input dynamic-input" placeholder="Стовпець 1" data-group="headers">
+                    </div>
+
+                    <label class="template-label">Приклад рядків (необов'язково)</label>
+                    <div id="tplSampleRows" class="sample-rows-container"></div>
+                    <button type="button" id="addSampleRowBtn" class="add-row-btn">+ Додати рядок</button>
+
+                    <div class="template-options">
+                        <label class="template-checkbox">
+                            <input type="checkbox" id="tplBoldHeaders" checked>
+                            Жирні заголовки
+                        </label>
+                        <div class="template-color-pick">
+                            <span>Колір заголовків:</span>
+                            <div id="tplColorOptions" class="color-options">
+                                <button class="color-swatch active" data-color="#4f8cff" style="background:#4f8cff;"></button>
+                                <button class="color-swatch" data-color="#22c55e" style="background:#22c55e;"></button>
+                                <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;"></button>
+                                <button class="color-swatch" data-color="#ef4444" style="background:#ef4444;"></button>
+                                <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6;"></button>
+                                <button class="color-swatch" data-color="none" style="background:transparent;border:1px dashed var(--text-muted);" title="Без кольору"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="template-form-actions">
+                        <button id="tplSaveBtn" class="tpl-btn tpl-btn-primary">Зберегти</button>
+                        <button id="tplCancelBtn" class="tpl-btn tpl-btn-secondary">Скасувати</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher View (hidden by default, shown via view switching) -->
+        <div id="teacherView" class="teacher-view">
+            <div class="teacher-header">
+                <button id="teacherBackBtn" class="templates-back-btn" title="Повернутися до чату">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Чат
+                </button>
+                <div class="teacher-title-group">
+                    <h2 class="templates-title">Вчитель Excel</h2>
+                    <div class="teacher-subtitle">Спитай, як щось зробити в Excel</div>
+                </div>
+                <div class="teacher-header-controls">
+                    <label class="teacher-think-toggle" title="Глибокі роздуми: модель спочатку міркує про питання, потім відповідає. Повільніше, але краще для складних питань.">
+                        <input type="checkbox" id="teacherThinkToggle">
+                        <span class="teacher-think-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9.663 17h4.673M12 3v1M12 20v1M5.05 5.05l.707.707M18.243 18.243l.707.707M3 12h1M20 12h1M5.05 18.95l.707-.707M18.243 5.757l.707-.707"/>
+                                <path d="M12 18a6 6 0 0 0 3.6-10.8A6 6 0 1 0 8.4 17.2"/>
+                            </svg>
+                            <span>Think</span>
+                        </span>
+                    </label>
+                    <select id="teacherLang" class="teacher-lang" aria-label="Мова відповіді" title="Мова відповіді">
+                        <option value="uk">UA</option>
+                        <option value="en">EN</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="teacherMessages" class="messages-container teacher-messages">
+                <div class="empty-state" id="teacherEmptyState">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                    <div class="empty-state-text">
+                        Спитай, як виконати дію в Excel<br>
+                        <span class="empty-state-hint">наприклад: «Як побудувати зведену таблицю?»</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions teacher-quick">
+                <button class="quick-btn teacher-suggest" data-q="Як створити зведену таблицю (PivotTable)?">Зведена таблиця</button>
+                <button class="quick-btn teacher-suggest" data-q="Як використовувати функцію VLOOKUP?">VLOOKUP</button>
+                <button class="quick-btn teacher-suggest" data-q="Як побудувати діаграму на основі моїх даних?">Діаграма</button>
+                <button class="quick-btn teacher-suggest" data-q="Як застосувати умовне форматування до діапазону?">Умовне форматування</button>
+            </div>
+
+            <div class="input-container teacher-input-container">
+                <textarea
+                    id="teacherInput"
+                    class="teacher-textarea"
+                    placeholder="Питання по Excel... (Enter — надіслати, Shift+Enter — новий рядок)"
+                    rows="4"
+                ></textarea>
+                <button id="teacherSendBtn" class="send-button" title="Надіслати (Enter) / Зупинити (під час генерації)">
+                    <span id="teacherSendIcon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </span>
+                    <span id="teacherStopIcon" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Document Bar -->
+        <div id="documentBar" class="document-bar" style="display: none;">
+            <div class="document-info">
+                <svg class="doc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <span id="docFileName" class="doc-filename"></span>
+                <span id="docMeta" class="doc-meta"></span>
+            </div>
+            <button id="removeDocBtn" class="doc-remove-btn" title="Видалити документ">&times;</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="quick-btn" data-action="summarize">Підсумок</button>
+            <button class="quick-btn" data-action="analyze">Аналіз</button>
+            <button class="quick-btn" data-action="formula">Формули</button>
+            <button class="quick-btn" data-action="templates" title="Конструктор таблиць">Шаблони</button>
+            <button class="quick-btn doc-upload-btn" id="uploadBtn" data-action="upload" title="Завантажити документ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+                </svg>
+                Файл
+            </button>
+            <!-- Multi-sheet workbook RAG: збирає ВСІ листи + sample data, шле
+                 на /api/workbook/index. Після цього ReACT-агент може шукати
+                 «де я записав витрати?» через тулу search_workbook. -->
+            <button class="quick-btn workbook-index-btn" id="indexWorkbookBtn" title="Проіндексувати всі листи для пошуку">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                Index workbook
+            </button>
+            <!-- Package 3b: повторити останню успішну дію у новому контексті (напр. інше виділення) -->
+            <button class="quick-btn repeat-btn" id="repeatLastBtn" title="Повторити останню дію" style="display:none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Повторити
+            </button>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,.docx,.xlsx,.csv,.txt" style="display:none;">
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <textarea
+                id="queryInput"
+                placeholder="Введіть запит... (Ctrl+Shift+R — додати виділений діапазон)"
+                title="Ctrl+Shift+R — додати виділений діапазон у запит"
+                rows="2"
+            ></textarea>
+            <button id="sendButton" class="send-button">
+                <span id="sendIcon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </span>
+                <span id="stopIcon" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="excel-actions.js"></script>
+    <script src="taskpane.js"></script>
+</body>
+</html>
